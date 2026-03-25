@@ -1,0 +1,39 @@
+# Producer + inventory + payment. Requires Kafka (docker-compose.kafka.yml) first.
+#
+#   docker compose -f docker-compose.kafka.yml up -d
+#   docker compose up --build
+
+networks:
+  kafka-net:
+    external: true
+    name: order-update-kafka-net
+
+services:
+  order-update-producer:
+    build: ./order-update-producer
+    container_name: order-update-producer
+    ports:
+      - "8080:8080"
+    networks:
+      - kafka-net
+    environment:
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: broker:19092
+    restart: unless-stopped
+
+  order-update-consumer:
+    build: ./order-update-consumer
+    container_name: order-update-consumer
+    networks:
+      - kafka-net
+    environment:
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: broker:19092
+    restart: unless-stopped
+
+  order-update-payment:
+    build: ./order-update-payment
+    container_name: order-update-payment
+    networks:
+      - kafka-net
+    environment:
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: broker:19092
+    restart: unless-stopped
